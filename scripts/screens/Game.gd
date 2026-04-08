@@ -18,10 +18,9 @@ extends Control
 @onready var btn_mass_repair : Button        = $HBox/Left/MassRepairBox/BtnMassRepair
 @onready var bar_mass_repair : ProgressBar   = $HBox/Left/MassRepairBox/BarMassRepair
 
-var module_labels    : Array[Label]      = []
-var module_panels    : Array[PanelContainer] = []
-var module_buttons   : Array[Button]     = []
-var module_statbars  : Array[ColorRect]  = []
+var module_labels   : Array[Label]         = []
+var module_panels   : Array[PanelContainer] = []
+var module_buttons  : Array[Button]        = []
 
 const MASS_REPAIR_DURATION := 7.0
 var _mass_holding : bool  = false
@@ -29,8 +28,6 @@ var _mass_timer   : float = 0.0
 
 # ── Listo ─────────────────────────────────────────────────────────────────────
 func _ready() -> void:
-	FabricaUI.add_background(self)
-	_apply_theme()
 	lbl_meta.text = "Meta: %d chocolates en 3:00" % GameManager.GOAL
 	_build_module_display()
 	_connect_signals()
@@ -40,74 +37,32 @@ func _ready() -> void:
 	btn_mass_repair.button_up.connect(func(): _mass_holding = false)
 	GameManager.start_game()
 
-# ── Aplicar tema visual ────────────────────────────────────────────────────────
-func _apply_theme() -> void:
-	# Labels de cabecera
-	for lbl in [lbl_chocolates, lbl_meta, lbl_tiempo, lbl_rate, lbl_phase]:
-		lbl.add_theme_color_override("font_color", FabricaUI.C_CREAM)
-
-	lbl_eficiencia.add_theme_color_override("font_color", FabricaUI.C_OK)
-
-	# Barra de progreso
-	FabricaUI.apply_progress_bar(bar_progress, FabricaUI.C_GOLD)
-	FabricaUI.apply_progress_bar(bar_mass_repair, FabricaUI.C_WARN)
-
-	# Botones
-	FabricaUI.apply_button_primary(btn_boost)
-	FabricaUI.apply_button_secondary(btn_restart)
-	FabricaUI.apply_button_repair(btn_mass_repair)
-
-	# Estilo del overlay de alarma
-	overlay_alarm.color = Color(0.7, 0.0, 0.0, 0.0)
-
 # ── Construir display de módulos ──────────────────────────────────────────────
 func _build_module_display() -> void:
+	for i in range(modules_box.get_child_count()):
+		var panel = modules_box.get_child(i)
+		
+		# This looks for the unique name %Module1, %Module2, etc.
+		var lbl = panel.find_child("Module%d" % (i + 1)) as Label
+		var btn = panel.find_child("BtnRepair%d" % (i + 1)) as Button
+
+		if lbl and btn:
+			lbl.text = "%s  ·  OK" % GameManager.MODULE_NAMES[i]
+			module_labels.append(lbl)
+			module_buttons.append(btn)
+			btn.pressed.connect(_on_repair_pressed.bind(i))
 	for i in range(5):
-		var panel := PanelContainer.new()
-		panel.name = "ModulePanel%d" % i
-		FabricaUI.apply_panel(panel)
-		modules_box.add_child(panel)
+		var panel := modules_box.get_child(i) as PanelContainer
 		module_panels.append(panel)
-
-		# Columna principal sin padding extra
-		var outer := VBoxContainer.new()
-		outer.add_theme_constant_override("separation", 0)
-		panel.add_child(outer)
-
-		# Barra de estado de color (replica .module-card::before del HTML)
-		var bar := ColorRect.new()
-		bar.custom_minimum_size = Vector2(0, 4)
-		bar.color = FabricaUI.C_OK
-		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		outer.add_child(bar)
-		module_statbars.append(bar)
-
-		# Contenido con margen interior
-		var margin := MarginContainer.new()
-		margin.add_theme_constant_override("margin_left",   10)
-		margin.add_theme_constant_override("margin_right",  10)
-		margin.add_theme_constant_override("margin_top",     6)
-		margin.add_theme_constant_override("margin_bottom",  6)
-		outer.add_child(margin)
-
-		var inner := VBoxContainer.new()
-		inner.add_theme_constant_override("separation", 4)
-		margin.add_child(inner)
-
-		var lbl := Label.new()
-		lbl.name = "Module%d" % i
+		print(i)
+		var lbl := panel.get_node("VBoxContainer/HBoxContainer/Module%d" % (i + 1)) as Label
+		#var lbl := panel.get_node("HBox/Left/ModulesBox/ModulePanel%d/VBoxContainer/HBoxContainer/Module%d" % (i + 1)) as Label
 		lbl.text = "%s  ·  OK" % GameManager.MODULE_NAMES[i]
-		lbl.add_theme_color_override("font_color", FabricaUI.C_OK)
-		inner.add_child(lbl)
 		module_labels.append(lbl)
 
-		var btn := Button.new()
-		btn.text = "⚙ REPARAR"
+		var btn := panel.get_node("VBoxContainer/BtnRepair%d" % (i + 1)) as Button
 		btn.visible = false
-		btn.name = "BtnRepair%d" % i
-		FabricaUI.apply_button_repair(btn)
 		btn.pressed.connect(_on_repair_pressed.bind(i))
-		inner.add_child(btn)
 		module_buttons.append(btn)
 
 # ── Conexión de señales ────────────────────────────────────────────────────────
@@ -127,31 +82,17 @@ func _on_chocolates_updated(amount: float, rate: float) -> void:
 	lbl_eficiencia.text = "Eficiencia: %d%%" % int(eff)
 	bar_progress.value  = GameManager.get_progress_normalized() * 100.0
 
-	var t := 1.0 - GameManager.get_time_normalized()
-	lbl_eficiencia.add_theme_color_override("font_color",
-		FabricaUI.C_OK.lerp(FabricaUI.C_DANGER, t))
-
 func _on_time_updated(remaining: float) -> void:
 	var total_secs : int = int(remaining)
 	var mins : int = total_secs / 60
 	var secs : int = total_secs % 60
 	lbl_tiempo.text = "Tiempo: %02d:%02d" % [mins, secs]
 
-	var phase_texts  := ["FASE 1 — Calentamiento", "FASE 2 — En Ritmo", "FASE 3 — CAOS", "FASE 4 — SPRINT FINAL"]
-	var phase_colors := [Color.CYAN, Color.YELLOW, Color.ORANGE_RED, Color.RED]
-	var phase        := GameManager.get_phase()
-	lbl_phase.text   = phase_texts[phase]
-	lbl_phase.add_theme_color_override("font_color", phase_colors[phase])
+	var phase_texts := ["FASE 1 — Calentamiento", "FASE 2 — En Ritmo", "FASE 3 — CAOS", "FASE 4 — SPRINT FINAL"]
+	var phase       := GameManager.get_phase()
+	lbl_phase.text  = phase_texts[phase]
 
-	# Alarma visual + pulse en últimos 30s
-	if remaining <= 30.0:
-		overlay_alarm.color.a = 0.10 + 0.08 * sin(Time.get_ticks_msec() * 0.006)
-		if not FabricaUI._active_tweens.has(lbl_tiempo):
-			FabricaUI.start_pulse_alpha(lbl_tiempo, 0.4)
-	else:
-		overlay_alarm.color.a = 0.0
-		if FabricaUI._active_tweens.has(lbl_tiempo):
-			FabricaUI.stop_anim(lbl_tiempo)
+	overlay_alarm.color.a = 0.10 if remaining <= 30.0 else 0.0
 
 func _on_game_ended(won: bool) -> void:
 	if won:
@@ -160,52 +101,33 @@ func _on_game_ended(won: bool) -> void:
 		get_tree().change_scene_to_file("res://scenes/Defeat.tscn")
 
 func _on_fault_occurred(module_id: int, fault_type: int) -> void:
-	var fault_names  := ["", "MENOR", "GRAVE", "CRÍTICA"]
-	var fault_colors := [FabricaUI.C_OK, FabricaUI.C_GOLD, FabricaUI.C_WARN, FabricaUI.C_DANGER]
-	var fc : Color    = fault_colors[fault_type]
-
+	var fault_names := ["", "MENOR", "GRAVE", "CRÍTICA"]
+	module_labels[module_id].add_theme_font_override("font", load("res://scenes/Minecraft.ttf"))
 	module_labels[module_id].text = "%s  ·  FALLA %s" % [
 		GameManager.MODULE_NAMES[module_id], fault_names[fault_type]
 	]
-	module_labels[module_id].add_theme_color_override("font_color", fc)
-	module_statbars[module_id].color = fc
-
-	match fault_type:
-		GameManager.FaultType.MINOR:
-			FabricaUI.stop_anim(module_panels[module_id])
-		GameManager.FaultType.MAJOR:
-			FabricaUI.start_pulse_warn(module_panels[module_id])
-		GameManager.FaultType.CRITICAL:
-			FabricaUI.start_flicker(module_panels[module_id])
-
 	module_buttons[module_id].visible = true
-	_add_alert("⚠  FALLA en %s  (%s)" % [GameManager.MODULE_NAMES[module_id], fault_names[fault_type]], fault_type)
+	_add_alert("⚠  FALLA en %s  (%s)" % [GameManager.MODULE_NAMES[module_id], fault_names[fault_type]])
 
 func _on_module_repaired(module_id: int) -> void:
 	module_labels[module_id].text = "%s  ·  OK" % GameManager.MODULE_NAMES[module_id]
-	module_labels[module_id].add_theme_color_override("font_color", FabricaUI.C_OK)
-	module_statbars[module_id].color = FabricaUI.C_OK
-	FabricaUI.stop_anim(module_panels[module_id])
 	module_buttons[module_id].visible = false
-
-	_add_alert("✔  %s restaurado." % GameManager.MODULE_NAMES[module_id], 0)
+	_add_alert("✔  %s restaurado." % GameManager.MODULE_NAMES[module_id])
 
 func _on_boost_state_changed(active: bool, cooldown: float, risk: int) -> void:
 	if active:
-		btn_boost.text = "⚡ BOOST ACTIVO"
+		btn_boost.text     = "⚡ BOOST ACTIVO"
 		btn_boost.disabled = true
-		lbl_boost_cd.text = "Riesgo siguiente: %d%%" % risk
-		FabricaUI.start_glow_boost(btn_boost)
+		lbl_boost_cd.add_theme_font_override("font", load("res://scenes/Minecraft.ttf"))
+		lbl_boost_cd.text  = "Riesgo siguiente: %d%%" % risk
 	elif cooldown > 0.0:
-		btn_boost.text = "BOOST (recargando...)"
+		btn_boost.text     = "BOOST (recargando...)"
 		btn_boost.disabled = true
-		lbl_boost_cd.text = "Cooldown..."
-		FabricaUI.stop_anim(btn_boost)
+		lbl_boost_cd.text  = "Cooldown..."
 	else:
-		btn_boost.text = "⚡ BOOST  —  riesgo %d%%" % risk
+		btn_boost.text     = "⚡ BOOST  —  riesgo %d%%" % risk
 		btn_boost.disabled = false
-		lbl_boost_cd.text = ""
-		FabricaUI.stop_anim(btn_boost)
+		lbl_boost_cd.text  = ""
 
 # ── Proceso ───────────────────────────────────────────────────────────────────
 func _process(delta: float) -> void:
@@ -250,15 +172,14 @@ func _on_repair_pressed(module_id: int) -> void:
 	get_tree().root.add_child(maintenance)
 
 # ── Alertas ───────────────────────────────────────────────────────────────────
-func _add_alert(text: String, fault_type: int = 0) -> void:
-	var colors := [FabricaUI.C_OK, FabricaUI.C_GOLD, FabricaUI.C_WARN, FabricaUI.C_DANGER]
+func _add_alert(text: String) -> void:
 	var lbl := Label.new()
+	lbl.add_theme_font_override("font", load("res://scenes/Minecraft.ttf"))
 	lbl.text = text
 	lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lbl.add_theme_color_override("font_color", colors[fault_type])
 	alerts_box.add_child(lbl)
-	FabricaUI.slide_in_alert(lbl)
 	get_tree().create_timer(6.0).timeout.connect(func():
 		if is_instance_valid(lbl):
-			FabricaUI.fade_out_free(lbl)
+			lbl.queue_free()
 	)
+	

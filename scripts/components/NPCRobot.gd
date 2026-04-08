@@ -1,12 +1,17 @@
 extends Control
 
+# --- Referencias a Nodos ---
 @onready var lbl_name    : Label = $Panel/VBox/LblName
 @onready var lbl_message : Label = $Panel/VBox/LblMessage
 @onready var panel       : PanelContainer = $Panel
 
-# Sprite de Cacaito (se crea en _ready)
-var _cacaito_img : TextureRect
+# --- Configuración de Animación ---
+var _tween : Tween
+const CHAR_TIME       := 0.03  # Segundos por cada carácter
+const MESSAGE_INTERVAL := 8.0   # Tiempo entre mensajes automáticos
+var _message_timer    : float = 0.0
 
+# --- Diálogos de UNIDAD-7 ---
 const LINES_NORMAL : Array[String] = [
 	"Producción actual: %.1f choco/seg. Rendimiento aceptable.",
 	"Todo dentro de parámetros. Por ahora.",
@@ -40,54 +45,26 @@ const LINES_REPAIRED : Array[String] = [
 	"Módulo en línea. Eficiencia recuperada parcialmente.",
 ]
 
-var _message_timer : float = 0.0
-const MESSAGE_INTERVAL := 8.0
-
+# --- Ciclo de Vida ---
 func _ready() -> void:
-	FabricaUI.apply_panel(panel)
-	lbl_name.add_theme_color_override("font_color", FabricaUI.C_GOLD)
-	lbl_message.add_theme_color_override("font_color", FabricaUI.C_CREAM_MID)
-	lbl_name.text    = "UNIDAD-7  «Cacaito»"
-	lbl_message.text = "Sistema de supervisión en línea. Bienvenido."
-
-	_try_load_cacaito()
-
+	lbl_name.text = "UNIDAD-7  «Cacaito»"
+	_say("Sistema de supervisión en línea. Bienvenido.")
+	
+	# Conexiones al GameManager (Asegúrate de que estas señales existan)
 	GameManager.fault_occurred.connect(_on_fault)
 	GameManager.boost_state_changed.connect(_on_boost)
 	GameManager.module_repaired.connect(_on_repaired)
 
-func _try_load_cacaito() -> void:
-	var svg_path := "res://assets/cacaito.svg"
-	if not ResourceLoader.exists(svg_path):
-		return
-	var tex := load(svg_path) as Texture2D
-	if tex == null:
-		return
-	_cacaito_img = TextureRect.new()
-	_cacaito_img.texture = tex
-	_cacaito_img.custom_minimum_size = Vector2(64, 80)
-	_cacaito_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_cacaito_img.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	# Insertarlo antes de lbl_name en el VBox
-	var vbox := $Panel/VBox as VBoxContainer
-	vbox.add_child(_cacaito_img)
-	vbox.move_child(_cacaito_img, 0)
-
 func _process(delta: float) -> void:
 	if GameManager.game_state != GameManager.GameState.PLAYING:
 		return
+	
 	_message_timer -= delta
 	if _message_timer <= 0.0:
 		_message_timer = MESSAGE_INTERVAL
 		_say_contextual()
 
-	# Animar antena de Cacaito si está visible
-	if _cacaito_img:
-		var t := Time.get_ticks_msec() * 0.002
-		_cacaito_img.modulate = Color(1.0, 1.0, 1.0).lerp(
-			FabricaUI.C_GOLD, 0.3 + 0.2 * sin(t)
-		)
-
+# --- Manejadores de Eventos ---
 func _on_fault(module_id: int, _fault_type: int) -> void:
 	var line := LINES_FAULT[randi() % LINES_FAULT.size()]
 	_say(line % GameManager.MODULE_NAMES[module_id])
@@ -102,10 +79,11 @@ func _on_repaired(_module_id: int) -> void:
 	_say(LINES_REPAIRED[randi() % LINES_REPAIRED.size()])
 	_message_timer = MESSAGE_INTERVAL
 
+# --- Lógica de Mensajes ---
 func _say_contextual() -> void:
 	var progress := GameManager.get_progress_normalized()
 	var time_n   := GameManager.get_time_normalized()
-
+	
 	if progress < (1.0 - time_n) * 0.7:
 		_say(LINES_LOSING[randi() % LINES_LOSING.size()])
 	elif progress > (1.0 - time_n) * 1.1:
@@ -118,8 +96,21 @@ func _say_contextual() -> void:
 			_say(line)
 
 func _say(text: String) -> void:
+	# Carga de fuente
+	lbl_message.add_theme_font_override("font", load("res://scenes/Minecraft.ttf"))
+	
+	# Reiniciar animación si hay una en curso
+	if _tween:
+		_tween.kill()
+	
 	lbl_message.text = text
-	# Pequeño fade para que el texto nuevo sea notorio
-	lbl_message.modulate.a = 0.0
-	var tw := create_tween()
-	tw.tween_property(lbl_message, "modulate:a", 1.0, 0.4)
+	lbl_message.visible_ratio = 0.0
+	
+	# Crear animación de escritura
+	_tween = create_tween()
+	var duration = text.length() * CHAR_TIME
+	
+	_tween.tween_property(lbl_message, "visible_ratio", 1.0, duration)\
+		.set_trans(Tween.TRANS_LINEAR)\
+		.set_ease(Tween.EASE_IN_OUT)
+		
