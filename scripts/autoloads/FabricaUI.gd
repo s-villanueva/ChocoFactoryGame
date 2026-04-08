@@ -66,14 +66,13 @@ func apply_button_primary(btn: Button) -> void:
 	var h := _btn_style(C_CARAMEL, C_GOLD)
 	var p := _btn_style(C_DARK, C_CARAMEL)
 	var d := _btn_style(Color(C_DARK.r, C_DARK.g, C_DARK.b, 0.6), Color(C_BORDER.r, C_BORDER.g, C_BORDER.b, 0.4))
-	btn.add_theme_stylebox_override("normal",   n)
-	btn.add_theme_stylebox_override("hover",    h)
-	btn.add_theme_stylebox_override("pressed",  p)
-	btn.add_theme_stylebox_override("disabled", d)
-	btn.add_theme_color_override("font_color",          C_CREAM)
-	btn.add_theme_color_override("font_hover_color",    C_CREAM)
-	btn.add_theme_color_override("font_pressed_color",  C_CREAM_MID)
-	btn.add_theme_color_override("font_disabled_color", Color(C_CREAM.r, C_CREAM.g, C_CREAM.b, 0.35))
+	#btn.add_theme_stylebox_override("hover",    h)
+	#btn.add_theme_stylebox_override("pressed",  p)
+	#btn.add_theme_stylebox_override("disabled", d)
+	#btn.add_theme_color_override("font_color",          C_CREAM)
+	#btn.add_theme_color_override("font_hover_color",    C_CREAM)
+	#btn.add_theme_color_override("font_pressed_color",  C_CREAM_MID)
+	#btn.add_theme_color_override("font_disabled_color", Color(C_CREAM.r, C_CREAM.g, C_CREAM.b, 0.35))
 
 ## Botón de reparación: tono rojo/naranja.
 func apply_button_repair(btn: Button) -> void:
@@ -88,8 +87,6 @@ func apply_button_repair(btn: Button) -> void:
 func apply_button_secondary(btn: Button) -> void:
 	var n := _btn_style(Color(0, 0, 0, 0.0), Color(C_CARAMEL.r, C_CARAMEL.g, C_CARAMEL.b, 0.4))
 	var h := _btn_style(Color(C_CARAMEL.r, C_CARAMEL.g, C_CARAMEL.b, 0.12), C_CARAMEL)
-	btn.add_theme_stylebox_override("normal", n)
-	btn.add_theme_stylebox_override("hover",  h)
 	btn.add_theme_color_override("font_color",       C_CREAM_MID)
 	btn.add_theme_color_override("font_hover_color", C_CREAM)
 

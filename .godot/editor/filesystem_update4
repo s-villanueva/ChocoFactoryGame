@@ -1,3 +1,4 @@
 res://scenes/Game.tscn
-res://scripts/screens/Game.gd
-res://scripts/components/NPCRobot.gd
+res://scenes/MainMenu.tscn
+res://scripts/screens/MainMenu.gd
+res://scripts/autoloads/FabricaUI.gd
