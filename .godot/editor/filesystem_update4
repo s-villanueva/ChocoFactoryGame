@@ -1,4 +1,5 @@
-res://scenes/Game.tscn
+res://scenes/Maintenance.tscn
 res://scenes/MainMenu.tscn
-res://scripts/screens/MainMenu.gd
-res://scripts/autoloads/FabricaUI.gd
+res://scripts/screens/Maintenance.gd
+res://scripts/screens/Game.gd
+res://scenes/Game.tscn

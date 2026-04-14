@@ -81,7 +81,9 @@ func _on_chocolates_updated(amount: float, rate: float) -> void:
 	var eff := (rate / GameManager.BASE_PRODUCTION) * 100.0
 	lbl_eficiencia.text = "Eficiencia: %d%%" % int(eff)
 	bar_progress.value  = GameManager.get_progress_normalized() * 100.0
-
+	var sb = bar_progress.get_theme_stylebox("fill")
+	sb.bg_color = Color.DARK_GREEN
+	
 func _on_time_updated(remaining: float) -> void:
 	var total_secs : int = int(remaining)
 	var mins : int = total_secs / 60

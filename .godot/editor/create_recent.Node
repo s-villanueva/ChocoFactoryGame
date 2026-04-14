@@ -1,6 +1,8 @@
-TileMapLayer
-Button
 Label
+TileMapLayer
+Control
+Container
+Button
 TileMap
 HBoxContainer
 VBoxContainer

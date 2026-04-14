@@ -11779,7 +11779,6 @@ visible = false
 layout_mode = 2
 
 [node name="BtnMassRepair" type="Button" parent="HBox/Left/MassRepairBox" unique_id=1674775833]
-visible = false
 layout_mode = 2
 text = "REINICIO MASIVO (mantener 7s)"
 
