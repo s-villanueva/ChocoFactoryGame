@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://cvr4546g6hnpb"]
+[gd_scene format=4 uid="uid://ksxivfy85exe"]
 
 [ext_resource type="Script" uid="uid://dtb0vaiiyhitd" path="res://scripts/screens/Maintenance.gd" id="1_maint"]
 [ext_resource type="Texture2D" uid="uid://b5ih5e00f3apv" path="res://scenes/Steampunk&FantasyUIPack.png" id="2_nngcb"]

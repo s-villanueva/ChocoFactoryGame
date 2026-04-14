@@ -90,7 +90,6 @@ func _ready() -> void:
 	match fault_type:
 		GameManager.FaultType.MINOR:
 			var r = _rng.randi_range(0,1)
-			print("r: %d", r)
 			if r == 1:
 				_mini_type = MiniType.SLIDER
 				print("SLIDER")

@@ -1,5 +1,7 @@
-res://scenes/Maintenance.tscn
-res://scenes/MainMenu.tscn
-res://scripts/screens/Maintenance.gd
 res://scripts/screens/Game.gd
+res://scripts/screens/Maintenance.gd
+res://scenes/Maintenance.tscn
+res://scenes/Defeat.tscn
+res://scenes/MainMenu.tscn
 res://scenes/Game.tscn
+res://scenes/Victory.tscn

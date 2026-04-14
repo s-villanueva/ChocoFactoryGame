@@ -3237,6 +3237,21 @@ bg_color = Color(1, 0.5058824, 0.02745098, 1)
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2rd6h"]
 bg_color = Color(0.25490198, 0.09803922, 0, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7ua8r"]
+bg_color = Color(0.84, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vjgi4"]
+bg_color = Color(0.45490196, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r7sob"]
+bg_color = Color(0.45540327, 6.9187956e-07, 2.1658838e-07, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kyk2p"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_y5y3l"]
+bg_color = Color(0.55998987, 0.07513004, 0.084651, 1)
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_aug50"]
 texture = ExtResource("2_78awf")
 0:1/0 = 0
@@ -11774,18 +11789,26 @@ theme_override_fonts/font = ExtResource("3_s0nni")
 action_mode = 0
 text = "⚙ REPARAR"
 
-[node name="MassRepairBox" type="VBoxContainer" parent="HBox/Left" unique_id=404769924]
+[node name="MassRepairBox" type="VBoxContainer" parent="HBox/Left/ModulesBox" unique_id=404769924]
 visible = false
 layout_mode = 2
 
-[node name="BtnMassRepair" type="Button" parent="HBox/Left/MassRepairBox" unique_id=1674775833]
+[node name="BtnMassRepair" type="Button" parent="HBox/Left/ModulesBox/MassRepairBox" unique_id=1674775833]
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_s0nni")
+theme_override_styles/normal = SubResource("StyleBoxFlat_7ua8r")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_vjgi4")
+theme_override_styles/pressed_mirrored = SubResource("StyleBoxFlat_r7sob")
+theme_override_styles/hover = SubResource("StyleBoxFlat_kyk2p")
 text = "REINICIO MASIVO (mantener 7s)"
 
-[node name="BarMassRepair" type="ProgressBar" parent="HBox/Left/MassRepairBox" unique_id=2042571820]
-visible = false
+[node name="BarMassRepair" type="ProgressBar" parent="HBox/Left/ModulesBox/MassRepairBox" unique_id=2042571820]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
+theme_override_fonts/font = ExtResource("3_s0nni")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/fill = SubResource("StyleBoxFlat_y5y3l")
 
 [node name="Right" type="VBoxContainer" parent="HBox" unique_id=1341170155]
 custom_minimum_size = Vector2(300, 0)

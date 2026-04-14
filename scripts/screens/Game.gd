@@ -14,9 +14,9 @@ extends Control
 @onready var alerts_box     : VBoxContainer = $HBox/Right/Alerts
 @onready var modules_box    : VBoxContainer = $HBox/Left/ModulesBox
 @onready var overlay_alarm  : ColorRect   = $OverlayAlarm
-@onready var mass_repair_box : VBoxContainer = $HBox/Left/MassRepairBox
-@onready var btn_mass_repair : Button        = $HBox/Left/MassRepairBox/BtnMassRepair
-@onready var bar_mass_repair : ProgressBar   = $HBox/Left/MassRepairBox/BarMassRepair
+@onready var mass_repair_box : VBoxContainer = $HBox/Left/ModulesBox/MassRepairBox
+@onready var btn_mass_repair : Button        = $HBox/Left/ModulesBox/MassRepairBox/BtnMassRepair
+@onready var bar_mass_repair : ProgressBar   = $HBox/Left/ModulesBox/MassRepairBox/BarMassRepair
 
 var module_labels   : Array[Label]         = []
 var module_panels   : Array[PanelContainer] = []
