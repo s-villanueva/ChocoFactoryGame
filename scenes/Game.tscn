@@ -11801,7 +11801,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_7ua8r")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_vjgi4")
 theme_override_styles/pressed_mirrored = SubResource("StyleBoxFlat_r7sob")
 theme_override_styles/hover = SubResource("StyleBoxFlat_kyk2p")
-text = "REINICIO MASIVO (mantener 7s)"
+text = "REINICIO MASIVO"
 
 [node name="BarMassRepair" type="ProgressBar" parent="HBox/Left/ModulesBox/MassRepairBox" unique_id=2042571820]
 custom_minimum_size = Vector2(0, 18)

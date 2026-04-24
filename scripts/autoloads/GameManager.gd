@@ -14,7 +14,7 @@ enum FaultType  { NONE, MINOR, MAJOR, CRITICAL }
 
 # ── Constantes ────────────────────────────────────────────────────────────────
 const TOTAL_TIME        := 180.0   # 3 minutos
-const GOAL              := 250
+var GOAL              := 250
 const BASE_PRODUCTION   := 2.2
 const BOOST_MULT        := 1.75
 const BOOST_DURATION    := 10.0

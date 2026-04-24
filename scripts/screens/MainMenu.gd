@@ -1,12 +1,14 @@
 extends Control
 
-@onready var btn_play  : Button = $TileMapLayer/BtnPlay
-@onready var btn_quit  : Button = $TileMapLayer/BtnQuit
+@onready var btn_play  : Button = $TileMapLayer/Label_Play/BtnPlay
+@onready var btn_quit  : Button = $TileMapLayer/Label3/BtnQuit
+@onready var btn_difficult : Button = $BtnDifficult
 @onready var lbl_blink : Label  = $Center/Panel/VBox/LblBlink
 @onready var lbl_play : Label = $TileMapLayer/Label_Play
 @onready var btn_rules : Button = $TileMapLayer/Label2/BtnRules
 @onready var btn_back : Button = $Center/Panel/VBox/Btn_Back
 @onready var main_screen : VBoxContainer = $Center/Panel/VBox
+@onready var dif_container : CenterContainer = $Dif_Container
 
 var _blink_timer : float = 0.0
 
@@ -54,9 +56,33 @@ func _on_label_play_mouse_entered() -> void:
 		lbl_play.add_theme_color_override("OVER", Color(Color.WHITE))
 	
 func _on_btn_rules_pressed() -> void:
-	main_screen.visible = true
-	btn_play.disabled = false
+	if (main_screen.visible == false):
+		main_screen.visible = true
+		btn_play.disabled = false
+	else:
+		main_screen.visible = false
 
 func _on_btn_back_pressed() -> void:
 	main_screen.visible = false
-	
+
+func _on_btn_difficult_pressed() -> void:
+	if (dif_container.visible == false):
+		dif_container.visible = true
+	else:
+		dif_container.visible = false
+
+func _on_btn_easy_pressed() -> void:
+	GameManager.GOAL = 200
+	dif_container.visible = false
+
+func _on_btn_inter_pressed() -> void:
+	GameManager.GOAL = 250
+	dif_container.visible = false
+
+func _on_btn_hard_pressed() -> void:
+	GameManager.GOAL = 275
+	dif_container.visible = false
+
+func _on_btn_insane_pressed() -> void:
+	GameManager.GOAL = 325
+	dif_container.visible = false

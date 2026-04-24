@@ -1,9 +1,13 @@
 TileMapLayer
-Label
-Control
+TextureButton
+HSeparator
+VSeparator
+HBoxContainer
 Container
 Button
-TileMap
-HBoxContainer
+Label
 VBoxContainer
 PanelContainer
+CenterContainer
+Control
+TileMap

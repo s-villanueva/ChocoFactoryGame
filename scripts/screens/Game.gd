@@ -22,7 +22,7 @@ var module_labels   : Array[Label]         = []
 var module_panels   : Array[PanelContainer] = []
 var module_buttons  : Array[Button]        = []
 
-const MASS_REPAIR_DURATION := 7.0
+var MASS_REPAIR_DURATION := 7.0
 var _mass_holding : bool  = false
 var _mass_timer   : float = 0.0
 
@@ -33,6 +33,7 @@ func _ready() -> void:
 	_connect_signals()
 	btn_boost.pressed.connect(_on_boost_pressed)
 	btn_restart.pressed.connect(_on_restart_pressed)
+	btn_mass_repair.text = 'Reinicio Masivo (Mantener %ds)' %MASS_REPAIR_DURATION
 	btn_mass_repair.button_down.connect(func(): _mass_holding = true)
 	btn_mass_repair.button_up.connect(func(): _mass_holding = false)
 	GameManager.start_game()
@@ -157,6 +158,8 @@ func _complete_mass_repair() -> void:
 	_mass_holding = false
 	_mass_timer   = 0.0
 	bar_mass_repair.value = 0.0
+	MASS_REPAIR_DURATION *= 1.5
+	btn_mass_repair.text = 'Reinicio Masivo (Mantener %ds)' %MASS_REPAIR_DURATION
 	for i in range(5):
 		if GameManager.module_faults[i] != GameManager.FaultType.NONE:
 			GameManager.repair_module(i)

@@ -54,7 +54,7 @@ var _t_score : int = 0
 var _t_grid_ui : Control
 var _t_lbl_score : Label
 var _t_tick_timer : float = 0.0
-const T_TICK_SPEED = 0.5
+const T_TICK_SPEED = 0.3
 
 const T_PIECES = [
 	[Vector2i(0,0), Vector2i(1,0), Vector2i(2,0), Vector2i(3,0)], # I
@@ -92,11 +92,9 @@ func _ready() -> void:
 			var r = _rng.randi_range(0,1)
 			if r == 1:
 				_mini_type = MiniType.SLIDER
-				print("SLIDER")
 				_build_slider()
 			else:
 				_mini_type = MiniType.CODE
-				print("CODE")
 				_build_code()
 		GameManager.FaultType.MAJOR:
 			_mini_type = MiniType.SEQUENCE
@@ -214,6 +212,12 @@ func _build_code() -> void:
 	btn0.pressed.connect(_on_digit.bind(0))
 	_c_numpad.add_child(Control.new())
 	_c_numpad.add_child(btn0)
+	
+	var btnErase := Button.new()
+	btnErase.text = "⌫"
+	btnErase.add_theme_font_override("font", _mc_font)
+	btnErase.pressed.connect(eraseDigit)
+	_c_numpad.add_child(btnErase)
 
 	_c_lbl_stat = Label.new()
 	_c_lbl_stat.text = "Memorizando..."
@@ -221,7 +225,11 @@ func _build_code() -> void:
 	_c_lbl_stat.add_theme_font_override("font", _mc_font)
 	vbox.add_child(_c_lbl_stat)
 	_countdown_code()
-
+	
+func eraseDigit() -> void:
+	_c_input = _c_input.erase(_c_input.length()-1)
+	_update_code_display()
+	
 func _countdown_code() -> void:
 	await get_tree().create_timer(2.5).timeout
 	if not is_inside_tree() or _completed: return
@@ -233,6 +241,7 @@ func _countdown_code() -> void:
 
 func _on_digit(d: int) -> void:
 	if _c_showing or _completed or _c_input.length() >= 4: return
+	_c_input.erase(_c_input.length()-1)
 	_c_input += str(d)
 	_update_code_display()
 	if _c_input.length() == 4: _check_code()
@@ -271,15 +280,18 @@ func _build_sequence() -> void:
 		btn.pressed.connect(_on_valve.bind(i))
 		hbox.add_child(btn)
 		_q_btns.append(btn)
-	_show_sequence()
+	_show_sequence(false)
 
-func _show_sequence() -> void:
+func _show_sequence(error) -> void:
 	_q_player_turn = false
 	_q_cur = 0
+	if error == true:
+		_q_stat.text = "ERROR"
+		await get_tree().create_timer(1).timeout
 	_q_stat.text = "Observa..."
 	await get_tree().create_timer(0.5).timeout
 	for idx in _q_seq:
-		_q_btns[idx].modulate = Color(2, 2, 2)
+		_q_btns[idx].modulate = Color(4.085, 0.306, 3.166, 1.0)
 		await get_tree().create_timer(0.4).timeout
 		_q_btns[idx].modulate = Color.WHITE
 		await get_tree().create_timer(0.2).timeout
@@ -291,7 +303,7 @@ func _on_valve(idx: int) -> void:
 	if idx == _q_seq[_q_cur]:
 		_q_cur += 1
 		if _q_cur >= Q_LEN: _finish_repair()
-	else: _show_sequence()
+	else: _show_sequence(true)
 
 # ─────────────────────────────────────────────────────────────────────────────
 #  MINIJUEGO 4: TETRIS — Falla MENOR

@@ -1,11 +1,11 @@
 extends Control
 
-@onready var lbl_title   : Label  = $VBox/LblTitle
-@onready var lbl_score   : Label  = $VBox/LblScore
-@onready var lbl_ranking : Label  = $VBox/LblRanking
-@onready var lbl_message : Label  = $VBox/LblMessage
-@onready var btn_restart : Button = $VBox/BtnRestart
-@onready var btn_menu    : Button = $VBox/BtnMenu
+@onready var lbl_title   : Label  = $VBox2/LblTitle
+@onready var lbl_score   : Label  = $VBox2/LblScore
+@onready var lbl_ranking : Label  = $VBox2/LblRanking
+@onready var lbl_message : Label  = $VBox2/LblMessage
+@onready var btn_restart : Button = $VBox2/BtnRestart
+@onready var btn_menu    : Button = $VBox2/BtnMenu
 
 func _ready() -> void:
 	FabricaUI.add_background(self)
@@ -14,13 +14,13 @@ func _ready() -> void:
 	var ranking := _get_ranking(choco)
 
 	lbl_title.text   = "CUOTA CUMPLIDA"
-	lbl_title.add_theme_color_override("font_color", FabricaUI.C_GOLD)
+	#lbl_title.add_theme_color_override("font_color", FabricaUI.C_GOLD)
 	lbl_score.text   = "%d chocolates producidos" % choco
-	lbl_score.add_theme_color_override("font_color", FabricaUI.C_CREAM)
+	#lbl_score.add_theme_color_override("font_color", FabricaUI.C_CREAM)
 	lbl_ranking.text = ranking[0]
-	lbl_ranking.add_theme_color_override("font_color", FabricaUI.C_CARAMEL)
+	#lbl_ranking.add_theme_color_override("font_color", FabricaUI.C_CARAMEL)
 	lbl_message.text = ranking[1]
-	lbl_message.add_theme_color_override("font_color", FabricaUI.C_CREAM_MID)
+	#lbl_message.add_theme_color_override("font_color", FabricaUI.C_CREAM_MID)
 
 	FabricaUI.apply_button_primary(btn_restart)
 	FabricaUI.apply_button_secondary(btn_menu)

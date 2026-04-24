@@ -1,7 +1,6 @@
-res://scripts/screens/Game.gd
-res://scripts/screens/Maintenance.gd
-res://scenes/Maintenance.tscn
-res://scenes/Defeat.tscn
 res://scenes/MainMenu.tscn
+res://DefaultButton.tres
+res://scripts/screens/MainMenu.gd
+res://scripts/autoloads/GameManager.gd
 res://scenes/Game.tscn
-res://scenes/Victory.tscn
+res://scripts/screens/Game.gd
